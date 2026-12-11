@@ -145,7 +145,7 @@ test device.
 The PoC SharePoint assignment now includes the minimal functional hosts
 observed while opening a PDF and while opening, modifying, autosaving, and
 reloading Word and Excel documents. The SharePoint permission remains scoped
-to `/sites/ExamSite/`; it does not allow the tenant root, other SharePoint
+to `/sites/SiteExam/`; it does not allow the tenant root, other SharePoint
 sites, or the student's OneDrive host. Browser and Office telemetry hosts
 observed during the same captures are intentionally excluded.
 
