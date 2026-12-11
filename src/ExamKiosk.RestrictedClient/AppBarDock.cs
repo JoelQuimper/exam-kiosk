@@ -68,6 +68,26 @@ internal sealed class AppBarDock : IDisposable
         registered = false;
     }
 
+    internal void SetWidth(int widthDeviceIndependentPixels)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(widthDeviceIndependentPixels);
+        if (!registered)
+        {
+            throw new InvalidOperationException("The Restricted Client AppBar is not registered.");
+        }
+
+        this.widthDeviceIndependentPixels = widthDeviceIndependentPixels;
+        Position();
+    }
+
+    internal void Reposition()
+    {
+        if (registered)
+        {
+            Position();
+        }
+    }
+
     private nint WindowProcedure(
         nint hwnd,
         int message,

@@ -11,6 +11,7 @@ public static class Resources
 
     public static string Cancel => Get(nameof(Cancel));
     public static string Close => Get(nameof(Close));
+    public static string CloseExamDrawer => Get(nameof(CloseExamDrawer));
     public static string ExamDone => Get(nameof(ExamDone));
     public static string ExamFinishFailed => Get(nameof(ExamFinishFailed));
     public static string ExamInProgress => Get(nameof(ExamInProgress));
@@ -40,6 +41,7 @@ public static class Resources
     public static string WebNavigationFailed => Get(nameof(WebNavigationFailed));
     public static string NoActiveExamSession => Get(nameof(NoActiveExamSession));
     public static string OpenExam => Get(nameof(OpenExam));
+    public static string OpenExamDrawer => Get(nameof(OpenExamDrawer));
     public static string RestartingWindows => Get(nameof(RestartingWindows));
 
     private static string Get(string name)

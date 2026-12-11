@@ -6,6 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="CloseExamDrawer" xml:space="preserve"><value>Close exam panel</value></data>
   <data name="ExamDone" xml:space="preserve"><value>Exam done</value></data>
   <data name="ExamFinishFailed" xml:space="preserve"><value>The exam could not be finished.</value></data>
   <data name="ExamInProgress" xml:space="preserve"><value>EXAM IN PROGRESS</value></data>
@@ -40,4 +41,5 @@ Do you want to finish?</value></data>
   <data name="WebNavigationFailed" xml:space="preserve"><value>The Exam Kiosk web application did not load.</value></data>
   <data name="NoActiveExamSession" xml:space="preserve"><value>No active restricted exam session was found.</value></data>
   <data name="OpenExam" xml:space="preserve"><value>Open exam</value></data>
+  <data name="OpenExamDrawer" xml:space="preserve"><value>Open exam panel</value></data>
 </root>

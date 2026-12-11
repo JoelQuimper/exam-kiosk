@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using ExamKiosk.Contracts;
 using AppResources = ExamKiosk.Contracts.Resources;
 
@@ -9,10 +10,13 @@ namespace ExamKiosk.RestrictedClient;
 
 public partial class MainWindow : Window
 {
+    private const int ExpandedDrawerWidth = 320;
+    private const int CollapsedDrawerWidth = 40;
     private readonly AppBarDock appBarDock = new();
     private ActiveExamReference? activeExam;
     private bool actionInProgress;
     private bool allowClose;
+    private bool drawerOpen = true;
 
     public MainWindow()
     {
@@ -23,13 +27,36 @@ public partial class MainWindow : Window
         OpenExamButton.Content = AppResources.OpenExam;
         RetryButton.Content = AppResources.Retry;
         FinishButton.Content = AppResources.ExamDone;
+        UpdateDrawerToggle();
         Application.Current.SessionEnding += (_, _) => allowClose = true;
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        appBarDock.Register(this, 320);
+        appBarDock.Register(this, ExpandedDrawerWidth);
         await RefreshActiveExamAsync();
+    }
+
+    private void Window_ContentRendered(object? sender, EventArgs e)
+    {
+        appBarDock.Reposition();
+    }
+
+    private void DrawerToggleButton_Click(object sender, RoutedEventArgs e)
+    {
+        var opening = !drawerOpen;
+        appBarDock.SetWidth(opening ? ExpandedDrawerWidth : CollapsedDrawerWidth);
+        drawerOpen = opening;
+        DrawerContent.Visibility = drawerOpen ? Visibility.Visible : Visibility.Collapsed;
+        UpdateDrawerToggle();
+    }
+
+    private void UpdateDrawerToggle()
+    {
+        var label = drawerOpen ? AppResources.CloseExamDrawer : AppResources.OpenExamDrawer;
+        DrawerToggleButton.Content = drawerOpen ? ">" : "<";
+        DrawerToggleButton.ToolTip = label;
+        AutomationProperties.SetName(DrawerToggleButton, label);
     }
 
     private async void RetryButton_Click(object sender, RoutedEventArgs e)

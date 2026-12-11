@@ -6,6 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
   <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="CloseExamDrawer" xml:space="preserve"><value>Fermer le panneau d'examen</value></data>
   <data name="ExamDone" xml:space="preserve"><value>Examen terminé</value></data>
   <data name="ExamFinishFailed" xml:space="preserve"><value>L'examen n'a pas pu être terminé.</value></data>
   <data name="ExamInProgress" xml:space="preserve"><value>EXAMEN EN COURS</value></data>
@@ -40,4 +41,5 @@ Voulez-vous terminer ?</value></data>
   <data name="WebNavigationFailed" xml:space="preserve"><value>L'application Web du kiosque d'examen ne s'est pas chargée.</value></data>
   <data name="NoActiveExamSession" xml:space="preserve"><value>Aucune session d'examen restreinte active n'a été trouvée.</value></data>
   <data name="OpenExam" xml:space="preserve"><value>Ouvrir l'examen</value></data>
+  <data name="OpenExamDrawer" xml:space="preserve"><value>Ouvrir le panneau d'examen</value></data>
 </root>
