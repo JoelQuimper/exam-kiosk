@@ -105,8 +105,8 @@ public sealed class HomePageTests
             CountOccurrences(
                 content,
                 "class=\"button button-primary exam-action launcher-start-exam\""));
-        Assert.Contains("data-assignment-id=\"student1-exam1\"", content);
-        Assert.Contains("data-assignment-id=\"student1-exam2\"", content);
+        Assert.Contains("data-assignment-id=\"eleve1-exam1\"", content);
+        Assert.Contains("data-assignment-id=\"eleve1-exam2\"", content);
         Assert.DoesNotContain("data-exam-title", content);
         Assert.Contains("id=\"launcher-status\"", content);
         Assert.Contains("id=\"launcher-antiforgery\"", content);
@@ -133,7 +133,7 @@ public sealed class HomePageTests
     {
         await using var application = CreateApplication(
             authenticated: true,
-            userPrincipalName: "student4@jqdev.onmicrosoft.com");
+            userPrincipalName: "eleve4@64qxy7vm.onmicrosoft.com");
         using var client = application.CreateClient();
 
         var response = await client.GetAsync("/exams");
@@ -253,7 +253,7 @@ public sealed class HomePageTests
 
     private static WebApplicationFactory<Program> CreateApplication(
         bool authenticated,
-        string userPrincipalName = "student1@jqdev.onmicrosoft.com")
+        string userPrincipalName = "eleve1@64qxy7vm.onmicrosoft.com")
     {
         return new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {

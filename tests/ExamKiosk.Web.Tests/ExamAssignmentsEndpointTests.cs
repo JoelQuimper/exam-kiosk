@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using ExamKiosk.Contracts;
 using ExamKiosk.Web.Authentication;
 using ExamKiosk.Web.Controllers.Models;
+using ExamKiosk.Web.ExamAssignments;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -19,6 +20,26 @@ namespace ExamKiosk.Web.Tests;
 
 public sealed class ExamAssignmentsEndpointTests
 {
+    [Theory]
+    [InlineData("eleve1@64qxy7vm.onmicrosoft.com", "eleve1-exam1", "exam1", "Eleve1-Exam1")]
+    [InlineData("eleve1@64qxy7vm.onmicrosoft.com", "eleve1-exam2", "exam2", "Eleve1-Exam2")]
+    [InlineData("eleve2@64qxy7vm.onmicrosoft.com", "eleve2-exam1", "exam1", "Eleve2-Exam1")]
+    public void Assignments_UseConfiguredSharePointTargets(
+        string userPrincipalName,
+        string assignmentId,
+        string examId,
+        string target)
+    {
+        var assignment = new BackendStubExamAssignmentService()
+            .GetAssignment(userPrincipalName, assignmentId);
+
+        Assert.NotNull(assignment);
+        Assert.Equal(examId, assignment.Exam.ExamId);
+        Assert.Equal(
+            new Uri($"https://64qxy7vm.sharepoint.com/sites/SiteExam/Shared%20Documents/{target}"),
+            assignment.ExamTarget);
+    }
+
     [Fact]
     public async Task Get_WhenAnonymous_ReturnsUnauthorizedWithoutRedirect()
     {
@@ -81,14 +102,14 @@ public sealed class ExamAssignmentsEndpointTests
     {
         await using var application = CreateApplication(
             authenticated: true,
-            "STUDENT1@JQDEV.ONMICROSOFT.COM");
+            "ELEVE1@64QXY7VM.ONMICROSOFT.COM");
         using var client = application.CreateClient();
 
         var assignments = await client.GetFromJsonAsync<ExamAssignmentResponse[]>(
             "/api/v1/exam-assignments");
 
         Assert.Equal(
-            ["student1-exam1", "student1-exam2"],
+            ["eleve1-exam1", "eleve1-exam2"],
             assignments!.Select(assignment => assignment.AssignmentId));
     }
 
@@ -97,7 +118,7 @@ public sealed class ExamAssignmentsEndpointTests
     {
         await using var application = CreateApplication(
             authenticated: true,
-            "student3@jqdev.onmicrosoft.com");
+            "eleve2@64qxy7vm.onmicrosoft.com");
         using var client = application.CreateClient();
 
         var response = await client.GetAsync("/api/v1/exam-assignments");
@@ -105,7 +126,7 @@ public sealed class ExamAssignmentsEndpointTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.DoesNotContain("sharePoint", json, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("jqdev.sharepoint.com", json, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("64qxy7vm.sharepoint.com", json, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("path", json, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("appUserModelId", json, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("requiredWebDestinations", json, StringComparison.OrdinalIgnoreCase);
@@ -116,23 +137,23 @@ public sealed class ExamAssignmentsEndpointTests
     {
         await using var application = CreateApplication(
             authenticated: true,
-            "student3@jqdev.onmicrosoft.com");
+            "eleve2@64qxy7vm.onmicrosoft.com");
         using var client = application.CreateClient();
 
         var assignments = await client.GetFromJsonAsync<ExamAssignmentResponse[]>(
             "/api/v1/exam-assignments");
 
         var assignment = Assert.Single(assignments!);
-        Assert.Equal("exam-2", assignment.Exam.Id);
+        Assert.Equal("exam1", assignment.Exam.Id);
         Assert.Equal(
-            "Sciences secondaire 4 — Analyse de données",
+            "Mathématiques secondaire 4 — Modélisation financière",
             assignment.Exam.Title);
-        Assert.Equal("chart", assignment.Exam.Icon);
+        Assert.Equal("calculator", assignment.Exam.Icon);
         Assert.Equal(
-            ["Microsoft Word", "Calculator", "Dictionnaire Usito"],
+            ["Microsoft Word"],
             assignment.Tools.Select(tool => tool.DisplayName));
         Assert.Equal(
-            ["word", "calculator", "dictionary"],
+            ["word"],
             assignment.Tools.Select(tool => tool.Icon));
     }
 
@@ -141,13 +162,13 @@ public sealed class ExamAssignmentsEndpointTests
     {
         await using var application = CreateApplication(
             authenticated: true,
-            "student1@jqdev.onmicrosoft.com");
+            "eleve1@64qxy7vm.onmicrosoft.com");
         using var client = application.CreateClient();
         var antiforgeryToken = await GetAntiforgeryTokenAsync(client);
 
         using var response = await PostStartSessionAsync(
             client,
-            "student1-exam1",
+            "eleve1-exam1",
             antiforgeryToken);
         var json = await response.Content.ReadAsStringAsync();
         var session = await response.Content.ReadFromJsonAsync<ExamSession>();
@@ -157,20 +178,26 @@ public sealed class ExamAssignmentsEndpointTests
         Assert.NotNull(session);
         Assert.NotEqual(Guid.Empty, session.SessionId);
         Assert.Equal(ExamSessionState.Starting, session.State);
-        Assert.Equal("student1-exam1", session.Profile.AssignmentId);
+        Assert.Equal("eleve1-exam1", session.Profile.AssignmentId);
         Assert.Equal(
-            "student1@jqdev.onmicrosoft.com",
+            ["microsoft-word", "usito-dictionary", "windows-calculator"],
+            session.Profile.Tools.Select(tool => tool.ToolId));
+        var wordRule = Assert.Single(session.Profile.ExternalProtocolLaunchRules);
+        Assert.Equal("ms-word", wordRule.Protocol);
+        Assert.Equal(["https://64qxy7vm.sharepoint.com"], wordRule.AllowedOrigins);
+        Assert.Equal(
+            "eleve1@64qxy7vm.onmicrosoft.com",
             session.Profile.Student.UserPrincipalName);
         Assert.Equal(
             new Uri(
-                "https://jqdev.sharepoint.com/sites/ExamSite/Shared%20Documents/Student1-Exam1"),
+                "https://64qxy7vm.sharepoint.com/sites/SiteExam/Shared%20Documents/Eleve1-Exam1"),
             session.Profile.Exam.ExamTarget);
         Assert.Equal(
             [
                 "https://login.microsoftonline.com/",
-                "https://jqdev.sharepoint.com/sites/ExamSite/Shared%20Documents/Student1-Exam1",
-                "https://jqdev.sharepoint.com/sites/ExamSite/",
-                "https://jqdev.sharepoint.com/_forms/",
+                "https://64qxy7vm.sharepoint.com/sites/SiteExam/Shared%20Documents/Eleve1-Exam1",
+                "https://64qxy7vm.sharepoint.com/sites/SiteExam/",
+                "https://64qxy7vm.sharepoint.com/_forms/",
                 "https://oauth.officeapps.live.com/",
                 "https://owl.officeapps.live.com/",
                 "https://cac-word-edit.officeapps.live.com/",
@@ -180,6 +207,7 @@ public sealed class ExamAssignmentsEndpointTests
                 "https://res-1.cdn.office.net/",
                 "https://res-v-sdf.cdn.office.net/",
                 "https://res.public.onecdn.static.microsoft/",
+                "https://usito.usherbrooke.ca/",
             ],
             session.Profile.AllowedUrls);
     }
@@ -189,13 +217,13 @@ public sealed class ExamAssignmentsEndpointTests
     {
         await using var application = CreateApplication(
             authenticated: true,
-            "student3@jqdev.onmicrosoft.com");
+            "eleve2@64qxy7vm.onmicrosoft.com");
         using var client = application.CreateClient();
         var antiforgeryToken = await GetAntiforgeryTokenAsync(client);
 
         using var response = await PostStartSessionAsync(
             client,
-            "student3-exam2",
+            "eleve2-exam1",
             antiforgeryToken);
         var session = await response.Content.ReadFromJsonAsync<ExamSession>();
 
@@ -206,7 +234,7 @@ public sealed class ExamAssignmentsEndpointTests
             session.Profile.ExternalProtocolLaunchRules);
         Assert.Equal("ms-word", rule.Protocol);
         Assert.Equal(
-            ["https://jqdev.sharepoint.com"],
+            ["https://64qxy7vm.sharepoint.com"],
             rule.AllowedOrigins);
         var word = Assert.IsType<DesktopToolDefinition>(
             session.Profile.Tools.Single(
@@ -225,19 +253,19 @@ public sealed class ExamAssignmentsEndpointTests
     {
         await using var application = CreateApplication(
             authenticated: true,
-            "student1@jqdev.onmicrosoft.com");
+            "eleve1@64qxy7vm.onmicrosoft.com");
         using var client = application.CreateClient();
         var antiforgeryToken = await GetAntiforgeryTokenAsync(client);
 
         using var firstResponse = await PostStartSessionAsync(
             client,
-            "student1-exam1",
+            "eleve1-exam1",
             antiforgeryToken);
         var firstSession = await firstResponse.Content
             .ReadFromJsonAsync<ExamSession>();
         using var secondResponse = await PostStartSessionAsync(
             client,
-            "student1-exam2",
+            "eleve1-exam2",
             antiforgeryToken);
         var replacementSession = await secondResponse.Content
             .ReadFromJsonAsync<ExamSession>();
@@ -246,7 +274,7 @@ public sealed class ExamAssignmentsEndpointTests
         Assert.Equal(HttpStatusCode.Created, secondResponse.StatusCode);
         Assert.NotEqual(firstSession?.SessionId, replacementSession?.SessionId);
         Assert.Equal(
-            "student1-exam2",
+            "eleve1-exam2",
             replacementSession?.Profile.AssignmentId);
     }
 
@@ -255,11 +283,11 @@ public sealed class ExamAssignmentsEndpointTests
     {
         await using var application = CreateApplication(
             authenticated: true,
-            "student1@jqdev.onmicrosoft.com");
+            "eleve1@64qxy7vm.onmicrosoft.com");
         using var client = application.CreateClient();
 
         using var response = await client.PostAsync(
-            "/api/v1/exam-assignments/student1-exam1/sessions",
+            "/api/v1/exam-assignments/eleve1-exam1/sessions",
             content: null);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -270,13 +298,13 @@ public sealed class ExamAssignmentsEndpointTests
     {
         await using var application = CreateApplication(
             authenticated: true,
-            "student1@jqdev.onmicrosoft.com");
+            "eleve1@64qxy7vm.onmicrosoft.com");
         using var client = application.CreateClient();
         var antiforgeryToken = await GetAntiforgeryTokenAsync(client);
 
         using var response = await PostStartSessionAsync(
             client,
-            "student3-exam2",
+            "eleve2-exam1",
             antiforgeryToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -287,39 +315,44 @@ public sealed class ExamAssignmentsEndpointTests
     {
         var principal = new ClaimsPrincipal(
             new ClaimsIdentity(
-                [new Claim(ClaimTypes.Upn, " student1@jqdev.onmicrosoft.com ")],
+                [new Claim(ClaimTypes.Upn, " eleve1@64qxy7vm.onmicrosoft.com ")],
                 AssignmentAuthenticationHandler.SchemeName));
 
         var userPrincipalName = AuthenticatedUpnResolver.Resolve(principal);
 
-        Assert.Equal("student1@jqdev.onmicrosoft.com", userPrincipalName);
+        Assert.Equal("eleve1@64qxy7vm.onmicrosoft.com", userPrincipalName);
     }
 
     public static TheoryData<string, string[], string[][]> AssignedExamCases =>
         new()
         {
             {
-                "student1@jqdev.onmicrosoft.com",
-                ["student1-exam1", "student1-exam2"],
-                [["windows-calculator"], []]
+                "eleve1@64qxy7vm.onmicrosoft.com",
+                ["eleve1-exam1", "eleve1-exam2"],
+                [["microsoft-word", "usito-dictionary", "windows-calculator"], []]
             },
             {
-                "student2@jqdev.onmicrosoft.com",
-                ["student2-exam1"],
+                "eleve2@64qxy7vm.onmicrosoft.com",
+                ["eleve2-exam1"],
                 [["microsoft-word"]]
             },
             {
-                "student3@jqdev.onmicrosoft.com",
-                ["student3-exam2"],
-                [["microsoft-word", "windows-calculator", "usito-dictionary"]]
-            },
-            {
-                "student4@jqdev.onmicrosoft.com",
+                "eleve3@64qxy7vm.onmicrosoft.com",
                 [],
                 []
             },
             {
-                "unknown@jqdev.onmicrosoft.com",
+                "eleve4@64qxy7vm.onmicrosoft.com",
+                [],
+                []
+            },
+            {
+                "unknown@64qxy7vm.onmicrosoft.com",
+                [],
+                []
+            },
+            {
+                "eleve1@jqdev.onmicrosoft.com",
                 [],
                 []
             },

@@ -9,21 +9,19 @@ public sealed class BackendStubExamAssignmentService : IExamAssignmentService
     private static readonly FrozenDictionary<string, string> StudentIdsByUpn =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["student1@jqdev.onmicrosoft.com"] = "student-1",
-            ["student2@jqdev.onmicrosoft.com"] = "student-2",
-            ["student3@jqdev.onmicrosoft.com"] = "student-3",
-            ["student4@jqdev.onmicrosoft.com"] = "student-4",
+            ["eleve1@64qxy7vm.onmicrosoft.com"] = "eleve1",
+            ["eleve2@64qxy7vm.onmicrosoft.com"] = "eleve2",
         }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
     private static readonly FrozenDictionary<string, ExamDefinition> ExamsById =
         new[]
         {
             new ExamDefinition(
-                "exam-1",
+                "exam1",
                 "Mathématiques secondaire 4 — Modélisation financière",
                 "calculator"),
             new ExamDefinition(
-                "exam-2",
+                "exam2",
                 "Sciences secondaire 4 — Analyse de données",
                 "chart"),
         }.ToFrozenDictionary(exam => exam.ExamId, StringComparer.Ordinal);
@@ -55,7 +53,7 @@ public sealed class BackendStubExamAssignmentService : IExamAssignmentService
                     [
                         new ExternalProtocolLaunchRule(
                             "ms-word",
-                            ["https://jqdev.sharepoint.com"]),
+                            ["https://64qxy7vm.sharepoint.com"]),
                     ])),
             new DesktopToolDefinition(
                 "windows-calculator",
@@ -90,8 +88,8 @@ public sealed class BackendStubExamAssignmentService : IExamAssignmentService
 
     private static readonly string[] ExamSiteAllowedUrls =
     [
-        "https://jqdev.sharepoint.com/sites/ExamSite/",
-        "https://jqdev.sharepoint.com/_forms/",
+        "https://64qxy7vm.sharepoint.com/sites/SiteExam/",
+        "https://64qxy7vm.sharepoint.com/_forms/",
         "https://oauth.officeapps.live.com/",
         "https://owl.officeapps.live.com/",
         "https://cac-word-edit.officeapps.live.com/",
@@ -106,37 +104,29 @@ public sealed class BackendStubExamAssignmentService : IExamAssignmentService
     private static readonly IReadOnlyList<StudentExamAssignment> Assignments =
     [
         new(
-            "student1-exam1",
-            "student-1",
-            "exam-1",
+            "eleve1-exam1",
+            "eleve1",
+            "exam1",
             new Uri(
-                "https://jqdev.sharepoint.com/sites/ExamSite/Shared%20Documents/Student1-Exam1"),
+                "https://64qxy7vm.sharepoint.com/sites/SiteExam/Shared%20Documents/Eleve1-Exam1"),
             ExamSiteAllowedUrls,
-            ["windows-calculator"]),
+            ["microsoft-word", "usito-dictionary", "windows-calculator"]),
         new(
-            "student1-exam2",
-            "student-1",
-            "exam-2",
+            "eleve1-exam2",
+            "eleve1",
+            "exam2",
             new Uri(
-                "https://jqdev.sharepoint.com/sites/ExamSite/Shared%20Documents/Student1-Exam2"),
+                "https://64qxy7vm.sharepoint.com/sites/SiteExam/Shared%20Documents/Eleve1-Exam2"),
             ExamSiteAllowedUrls,
             []),
         new(
-            "student2-exam1",
-            "student-2",
-            "exam-1",
+            "eleve2-exam1",
+            "eleve2",
+            "exam1",
             new Uri(
-                "https://jqdev.sharepoint.com/sites/ExamSite/Shared%20Documents/Student2-Exam1"),
+                "https://64qxy7vm.sharepoint.com/sites/SiteExam/Shared%20Documents/Eleve2-Exam1"),
             ExamSiteAllowedUrls,
             ["microsoft-word"]),
-        new(
-            "student3-exam2",
-            "student-3",
-            "exam-2",
-            new Uri(
-                "https://jqdev.sharepoint.com/sites/ExamSite/Shared%20Documents/Student3-Exam2"),
-            ExamSiteAllowedUrls,
-            ["microsoft-word", "windows-calculator", "usito-dictionary"]),
     ];
 
     public IReadOnlyList<AssignedExam> GetAssignments(string userPrincipalName)
