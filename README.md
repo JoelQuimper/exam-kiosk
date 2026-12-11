@@ -48,7 +48,7 @@ The current vertical slice contains three applications:
 | --- | --- |
 | Exam Kiosk Launcher | Runs as the normal student and securely hosts the authenticated exam list. |
 | Exam Kiosk Device Agent | Runs as a `LocalSystem` Windows Service and owns privileged transitions. |
-| Restricted Exam Client | Runs as a native, permanent right-side panel in the exam account and owns **Open exam** and **Exam done**. |
+| Restricted Exam Client | Runs as a native, collapsible right-side drawer in the exam account and owns **Open exam** and **Exam done**. |
 
 The two WPF applications communicate with the agent over a local named pipe.
 They never elevate and do not receive administrator credentials.
@@ -207,8 +207,9 @@ in place for recovery.
 3. Select **Switch to exam** and confirm the restart.
 4. After Windows restarts, Assigned Access signs in its managed **Exam Kiosk**
    account and starts the Restricted Exam Client.
-5. The native Restricted Client reserves a permanent 320-pixel panel on the
-   right and asks the Device Agent to activate the exact prepared session.
+5. The native Restricted Client opens a 320-device-independent-pixel drawer on
+   the right and asks the Device Agent to activate the exact prepared session.
+   The arrow collapses it to a narrow strip and opens it again.
 6. Select **Open exam**. The configured browser opens the session-bound exam
    target maximized in the remaining workspace; the student signs in there
    when required.
